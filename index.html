@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Lord Zerox - File Share (500MB Limit)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .subtitle {
+            color: #aaa;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 22px;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #aaa;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: rgba(0,0,0,0.3);
+            padding: 8px;
+            border-radius: 50px;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            color: white;
+        }
+
+        .upload-area {
+            background: rgba(255,255,255,0.05);
+            border: 2px dashed #4ecdc4;
+            border-radius: 24px;
+            padding: 50px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:active {
+            transform: scale(0.98);
+        }
+
+        .upload-icon {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            color: #4ecdc4;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .upload-hint {
+            font-size: 11px;
+            color: #666;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .progress-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 30px;
+            height: 40px;
+            overflow: hidden;
+            margin: 15px 0;
+            display: none;
+            position: relative;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4);
+            border-radius: 30px;
+            transition: width 0.1s linear;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: white;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .progress-percent {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-weight: bold;
+            font-size: 13px;
+            text-shadow: 0 0 3px #000;
+            z-index: 2;
+        }
+
+        .upload-details {
+            background: rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 12px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .detail-label {
+            color: #aaa;
+        }
+
+        .detail-value {
+            color: #4ecdc4;
+            font-weight: bold;
+        }
+
+        .file-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        .file-card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 15px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .file-icon {
+            font-size: 45px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .file-name {
+            font-size: 13px;
+            font-weight: 500;
+            word-break: break-all;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+
+        .file-size {
+            font-size: 10px;
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-download {
+            flex: 1;
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            border: none;
+            padding: 8px;
+            border-radius: 20px;
+            color: white;
+            font-size: 11px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            border: none;
+            padding: 8px;
+            border-radius: 20px;
+            color: white;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #666;
+        }
+
+        .empty-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .bottom-btn {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .bottom-btn:active {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 13px;
+            z-index: 1000;
+            display: none;
+            white-space: nowrap;
+        }
+
+        .select-mode-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            background: rgba(255,255,255,0.1);
+            padding: 12px;
+            border-radius: 16px;
+        }
+
+        .checkbox {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid #4ecdc4;
+            background: rgba(0,0,0,0.6);
+            display: none;
+        }
+
+        .checkbox.selected {
+            background: #4ecdc4;
+        }
+
+        .checkbox.selected::after {
+            content: '✓';
+            color: white;
+            font-size: 13px;
+            display: flex;
+            justify-content: center;
+            line-height: 18px;
+        }
+
+        .select-mode .checkbox {
+            display: block;
+        }
+
+        .creator-info {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 15px;
+            text-align: center;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        .creator-info a {
+            color: #4ecdc4;
+            text-decoration: none;
+            margin: 0 8px;
+        }
+
+        .admin-panel {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .admin-btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 30px;
+            border: none;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .lock-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .lock-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 32px;
+            padding: 40px 30px;
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+            border: 1px solid rgba(78,205,196,0.3);
+        }
+
+        .lock-input {
+            width: 100%;
+            padding: 14px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #4ecdc4;
+            color: white;
+            border-radius: 30px;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .lock-btn {
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .main-app {
+            display: none;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 20000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-box {
+            background: #1a1a2e;
+            border-radius: 24px;
+            padding: 25px;
+            width: 85%;
+            max-width: 320px;
+        }
+
+        .modal-box input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 30px;
+            border: 1px solid #4ecdc4;
+            background: rgba(0,0,0,0.5);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+        <div class="lock-icon" style="font-size:60px;">🔒</div>
+        <div class="lock-title" style="color:#4ecdc4; font-size:22px;">LORD ZEROX VAULT</div>
+        <div class="lock-sub" style="color:#aaa; margin:10px 0;">Enter password to access files</div>
+        <input type="password" id="sitePasswordInput" class="lock-input" placeholder="Enter password">
+        <button class="lock-btn" onclick="verifySitePassword()">Unlock</button>
+        <div style="color:#ff6b6b; font-size:12px; margin-top:15px;" id="lockError"></div>
+    </div>
+</div>
+
+<div id="mainApp" class="main-app">
+    <div class="header">
+        <div class="logo">📁 LORD ZEROX</div>
+        <div class="subtitle">Mobile File Share 🔥 | 500MB Limit</div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat"><div class="stat-number" id="fileCount">0</div><div class="stat-label">Total Files</div></div>
+        <div class="stat"><div class="stat-number" id="totalSize">0 B</div><div class="stat-label">Storage Used</div></div>
+        <div class="stat"><div class="stat-number" id="freeSpace">Local</div><div class="stat-label">Storage</div></div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" data-tab="files">📂 Files</div>
+        <div class="tab" data-tab="upload">📤 Upload</div>
+        <div class="tab" data-tab="admin">🔒 Admin</div>
+    </div>
+
+    <div id="filesTab">
+        <div id="selectModeBar" class="select-mode-bar" style="display: none;">
+            <span id="selectedCount">0 selected</span>
+            <div>
+                <button class="admin-btn" style="width: auto; padding: 8px 16px; background: #4ecdc4;" onclick="selectAllFiles()">Select All</button>
+                <button class="admin-btn" style="width: auto; padding: 8px 16px; background: #ff6b6b;" onclick="deleteSelectedFiles()">Delete</button>
+            </div>
+        </div>
+        <div id="fileList" class="file-grid">
+            <div class="empty-state"><div class="empty-icon">📂</div><div>No files yet</div></div>
+        </div>
+    </div>
+
+    <div id="uploadTab" style="display: none;">
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📁</div>
+            <div class="upload-text">Tap to select file</div>
+            <div class="upload-hint">ZIP, APK, LUA, PDF, MP4, etc.</div>
+            <div class="upload-hint" style="color:#4ecdc4;">✨ Max 500MB per file ✨</div>
+            <input type="file" id="fileInput" accept="*/*">
+        </div>
+        
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar" id="progressBar"></div>
+            <div class="progress-percent" id="progressPercent">0%</div>
+        </div>
+        
+        <div class="upload-details" id="uploadDetails">
+            <div class="detail-row">
+                <span class="detail-label">📊 Uploaded:</span>
+                <span class="detail-value" id="uploadedMb">0 MB</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">📦 Total Size:</span>
+                <span class="detail-value" id="totalMb">0 MB</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">⚡ Speed:</span>
+                <span class="detail-value" id="speedValue">0 MB/s</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">⏱️ Remaining:</span>
+                <span class="detail-value" id="remainingTime">Calculating...</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminTab" style="display: none;">
+        <div class="admin-panel">
+            <h4 style="margin-bottom: 15px;">🛠️ Admin Actions</h4>
+            <button class="admin-btn" style="background: #4ecdc4;" onclick="showChangePassword()">🔑 Change Website Password</button>
+            <button class="admin-btn" style="background: #ff6b6b;" onclick="clearAllFiles()">🗑️ Delete All Files</button>
+            <button class="admin-btn" style="background: #4ecdc4;" onclick="exportData()">📤 Export Database</button>
+            <button class="admin-btn" style="background: #44a08d;" onclick="importData()">📥 Import Database</button>
+            <input type="file" id="importFile" style="display: none;" accept=".json">
+        </div>
+        <div class="creator-info">
+            <p>👑 Created by Lord Zerox</p>
+            <p>📸 <a href="#" onclick="copyText('45__pankaj__')">45__pankaj__</a> | 💬 <a href="#" onclick="copyText('pankajsen69')">pankajsen69</a> | 🎮 <a href="#" onclick="copyText('lord_zerox')">lord_zerox</a></p>
+        </div>
+    </div>
+
+    <div class="bottom-bar">
+        <div class="bottom-btn" onclick="toggleSelectMode()">☑️ Select</div>
+        <div class="bottom-btn" onclick="shareAllFiles()">📤 Share All</div>
+        <div class="bottom-btn" onclick="sortFiles()">🔄 Sort</div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<div id="passwordModal" class="modal-overlay">
+    <div class="modal-box">
+        <h3 style="color:#4ecdc4;">🔑 Change Password</h3>
+        <input type="password" id="oldPwd" placeholder="Current Password">
+        <input type="password" id="newPwd" placeholder="New Password">
+        <input type="password" id="confirmPwd" placeholder="Confirm New Password">
+        <button class="admin-btn" style="background: #4ecdc4; margin-top: 10px;" onclick="saveNewPassword()">Update</button>
+        <button class="admin-btn" style="background: #666;" onclick="closePasswordModal()">Cancel</button>
+    </div>
+</div>
+
+<script>
+    // Password System
+    const SITE_PASSWORD_KEY = 'lord_zerox_site_password';
+    const DEFAULT_PASSWORD = 'lordzerox2024';
+    const STORAGE_KEY = 'lord_zerox_files';
+    const DB_NAME = 'lord_zerox_db';
+    const DB_STORE = 'files_store';
+
+    let files = [];
+    let selectMode = false;
+    let selectedFiles = new Set();
+    let currentSort = 'date';
+    let sortDirection = 'desc';
+    let currentUpload = null; // Track current upload
+
+    function initPassword() {
+        if (!localStorage.getItem(SITE_PASSWORD_KEY)) {
+            localStorage.setItem(SITE_PASSWORD_KEY, DEFAULT_PASSWORD);
+        }
+    }
+
+    function verifySitePassword() {
+        if (document.getElementById('sitePasswordInput').value === localStorage.getItem(SITE_PASSWORD_KEY)) {
+            document.getElementById('lockScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            loadFilesFromStorage();
+            showToast('✅ Access granted!');
+        } else {
+            document.getElementById('lockError').innerText = '❌ Wrong password!';
+            setTimeout(() => document.getElementById('lockError').innerText = '', 2000);
+        }
+    }
+
+    function showChangePassword() { document.getElementById('passwordModal').style.display = 'flex'; }
+    function closePasswordModal() { document.getElementById('passwordModal').style.display = 'none'; }
+
+    function saveNewPassword() {
+        const old = document.getElementById('oldPwd').value;
+        const newPwd = document.getElementById('newPwd').value;
+        const confirm = document.getElementById('confirmPwd').value;
+        if (old !== localStorage.getItem(SITE_PASSWORD_KEY)) { showToast('❌ Current password incorrect!'); return; }
+        if (newPwd.length < 4) { showToast('❌ Password must be at least 4 characters'); return; }
+        if (newPwd !== confirm) { showToast('❌ Passwords do not match'); return; }
+        localStorage.setItem(SITE_PASSWORD_KEY, newPwd);
+        showToast('✅ Password changed!');
+        closePasswordModal();
+    }
+
+    
+    // ===== IndexedDB Storage (better for large files) =====
+    let db = null;
+
+    function initDB() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(DB_NAME, 1);
+
+            request.onupgradeneeded = function(event) {
+                db = event.target.result;
+                if (!db.objectStoreNames.contains(DB_STORE)) {
+                    db.createObjectStore(DB_STORE, { keyPath: 'id', autoIncrement: true });
+                }
+            };
+
+            request.onsuccess = function(event) {
+                db = event.target.result;
+                resolve();
+            };
+
+            request.onerror = function() {
+                reject('Database failed');
+            };
+        });
+    }
+
+    async function saveFileToDB(fileData) {
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction([DB_STORE], 'readwrite');
+            const store = transaction.objectStore(DB_STORE);
+            const request = store.add(fileData);
+
+            request.onsuccess = () => resolve();
+            request.onerror = () => reject();
+        });
+    }
+
+    async function loadFilesFromDB() {
+        return new Promise((resolve, reject) => {
+            const transaction = db.transaction([DB_STORE], 'readonly');
+            const store = transaction.objectStore(DB_STORE);
+            const request = store.getAll();
+
+            request.onsuccess = () => resolve(request.result || []);
+            request.onerror = () => reject([]);
+        });
+    }
+
+
+    // ========== FIXED UPLOAD WITH PROPER COMPLETION ==========
+    function uploadFileWithProgress(file) {
+        if (!file) return;
+        
+        const MAX_SIZE = 500 * 1024 * 1024;
+        if (file.size > MAX_SIZE) {
+            showToast('❌ File too large! Max 500MB');
+            return;
+        }
+
+        // Cancel any ongoing upload
+        if (currentUpload) {
+            try { currentUpload.abort(); } catch(e) {}
+        }
+
+        // Show progress UI
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressPercent = document.getElementById('progressPercent');
+        const uploadDetails = document.getElementById('uploadDetails');
+        
+        progressContainer.style.display = 'block';
+        uploadDetails.style.display = 'block';
+        progressBar.style.width = '0%';
+        progressPercent.innerText = '0%';
+        
+        const totalBytes = file.size;
+        const totalMB = (totalBytes / (1024 * 1024)).toFixed(2);
+        document.getElementById('totalMb').innerHTML = totalMB + ' MB';
+        document.getElementById('uploadedMb').innerHTML = '0 MB';
+        
+        let startTime = Date.now();
+        let lastLoaded = 0;
+        let lastTime = startTime;
+        let completed = false;
+        
+        const reader = new FileReader();
+        
+        reader.onprogress = function(event) {
+            if (event.lengthComputable && !completed) {
+                const loaded = event.loaded;
+                let percent = (loaded / totalBytes) * 100;
+                // Cap at 99% until fully complete
+                if (percent > 99) percent = 99;
+                const loadedMB = (loaded / (1024 * 1024)).toFixed(2);
+                
+                progressBar.style.width = percent + '%';
+                progressPercent.innerText = Math.floor(percent) + '%';
+                document.getElementById('uploadedMb').innerHTML = loadedMB + ' MB';
+                
+                const now = Date.now();
+                const timeDiff = (now - lastTime) / 1000;
+                const bytesDiff = loaded - lastLoaded;
+                
+                if (timeDiff > 0.1 && bytesDiff > 0) {
+                    const speedMBps = (bytesDiff / (1024 * 1024)) / timeDiff;
+                    if (speedMBps > 0 && speedMBps < 1000) {
+                        document.getElementById('speedValue').innerHTML = speedMBps.toFixed(2) + ' MB/s';
+                        
+                        const remainingBytes = totalBytes - loaded;
+                        let remainingSec = remainingBytes / (speedMBps * 1024 * 1024);
+                        
+                        if (remainingSec > 0 && remainingSec < 3600) {
+                            if (remainingSec < 60) {
+                                document.getElementById('remainingTime').innerHTML = Math.ceil(remainingSec) + ' seconds';
+                            } else {
+                                document.getElementById('remainingTime').innerHTML = (remainingSec / 60).toFixed(1) + ' minutes';
+                            }
+                        }
+                    }
+                }
+                
+                lastLoaded = loaded;
+                lastTime = now;
+            }
+        };
+        
+        reader.onload = function(event) {
+            if (completed) return;
+            completed = true;
+            
+            // Set to 100%
+            progressBar.style.width = '100%';
+            progressPercent.innerText = '100%';
+            document.getElementById('uploadedMb').innerHTML = totalMB + ' MB';
+            document.getElementById('speedValue').innerHTML = 'Complete!';
+            document.getElementById('remainingTime').innerHTML = '0 seconds';
+            
+            // Small delay to show 100%
+            setTimeout(() => {
+                const fileData = {
+                    name: file.name,
+                    size: file.size,
+                    type: file.type || 'application/octet-stream',
+                    data: event.target.result,
+                    date: new Date().toISOString(),
+                    downloads: 0
+                };
+                
+                saveFileToDB(fileData).then(() => {
+                    files.push(fileData);
+                    saveFilesToStorage();
+                });
+                
+                progressContainer.style.display = 'none';
+                uploadDetails.style.display = 'none';
+                
+                showToast('✅ Uploaded: ' + file.name);
+                displayFiles();
+                document.querySelector('.tab[data-tab="files"]').click();
+                currentUpload = null;
+            }, 300);
+        };
+        
+        reader.onerror = function() {
+            completed = true;
+            progressContainer.style.display = 'none';
+            uploadDetails.style.display = 'none';
+            showToast('❌ Upload failed!');
+            currentUpload = null;
+        };
+        
+        currentUpload = reader;
+        reader.readAsDataURL(file);
+    }
+
+    async function loadFilesFromStorage() {
+        try {
+            files = await loadFilesFromDB();
+            updateStats();
+            displayFiles();
+        } catch(e) {
+            files = [];
+            displayFiles();
+        }
+    }
+
+    function saveFilesToStorage() { 
+        updateStats(); 
+    }
+
+    function displayFiles() {
+        const container = document.getElementById('fileList');
+        let sorted = [...files];
+        sorted.sort((a,b) => {
+            let va, vb;
+            if (currentSort === 'name') { va = a.name.toLowerCase(); vb = b.name.toLowerCase(); }
+            else if (currentSort === 'size') { va = a.size; vb = b.size; }
+            else { va = new Date(a.date); vb = new Date(b.date); }
+            return sortDirection === 'asc' ? (va > vb ? 1 : -1) : (va < vb ? 1 : -1);
+        });
+        if (!sorted.length) { container.innerHTML = `<div class="empty-state"><div class="empty-icon">📂</div><div>No files yet</div></div>`; return; }
+        
+        container.innerHTML = sorted.map(file => {
+            const idx = files.findIndex(f => f.data === file.data && f.name === file.name);
+            return `<div class="file-card ${selectMode ? 'select-mode' : ''}" onclick="${selectMode ? `toggleFileSelection(${idx})` : `downloadFile(${idx})`}">
+                <div class="checkbox ${selectedFiles.has(idx) ? 'selected' : ''}" id="checkbox-${idx}"></div>
+                <div class="file-icon">${getFileIcon(file.name)}</div>
+                <div class="file-name">${escapeHtml(file.name)}</div>
+                <div class="file-size">${formatSize(file.size)}</div>
+                <div class="file-actions" onclick="event.stopPropagation()">
+                    <button class="btn-download" onclick="downloadFile(${idx})">⬇️ Download</button>
+                    <button class="btn-delete" onclick="deleteFile(${idx})">🗑️ Delete</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function downloadFile(idx) { 
+        const f = files[idx]; 
+        if (!f) return;
+
+        try {
+            const a = document.createElement('a');
+            a.href = f.data;
+            a.download = f.name;
+            document.body.appendChild(a);
+            a.click();
+
+            setTimeout(() => {
+                document.body.removeChild(a);
+            }, 100);
+
+            showToast('⬇️ Download started: ' + f.name);
+        } catch(err) {
+            console.error(err);
+            showToast('❌ Download failed');
+        }
+    }
+    
+    function deleteFile(idx) { 
+        if(confirm('Delete this file?')){ 
+            files.splice(idx,1); 
+            saveFilesToStorage(); 
+            displayFiles(); 
+            showToast('🗑️ Deleted'); 
+        } 
+    }
+    
+    function deleteSelectedFiles() { 
+        if(!selectedFiles.size){ showToast('No selection'); return; } 
+        if(confirm(`Delete ${selectedFiles.size} file(s)?`)){ 
+            const idxs=Array.from(selectedFiles).sort((a,b)=>b-a); 
+            for(let i of idxs) files.splice(i,1); 
+            saveFilesToStorage(); 
+            selectedFiles.clear(); 
+            displayFiles(); 
+            if(selectMode) toggleSelectMode(); 
+            showToast('Deleted'); 
+        } 
+    }
+    
+    function selectAllFiles() { 
+        for(let i=0;i<files.length;i++) selectedFiles.add(i); 
+        updateSelectModeBar(); 
+        displayFiles(); 
+    }
+    
+    function toggleFileSelection(idx){ 
+        if(selectedFiles.has(idx)) selectedFiles.delete(idx); 
+        else selectedFiles.add(idx); 
+        displayFiles(); 
+        updateSelectModeBar(); 
+    }
+    
+    function toggleSelectMode(){ 
+        selectMode=!selectMode; 
+        document.getElementById('selectModeBar').style.display=selectMode?'flex':'none'; 
+        if(!selectMode) selectedFiles.clear(); 
+        displayFiles(); 
+    }
+    
+    function updateSelectModeBar(){ document.getElementById('selectedCount').innerText=`${selectedFiles.size} selected`; }
+    
+    function shareAllFiles(){ 
+        if(!files.length){ showToast('No files'); return; } 
+        let msg='📁 Lord Zerox Files\n\n'; 
+        files.forEach((f,i)=>msg+=`${i+1}. ${f.name} (${formatSize(f.size)})\n`); 
+        if(navigator.share) navigator.share({title:'Files',text:msg}); 
+        else copyText(msg); 
+    }
+    
+    function sortFiles(){ 
+        const opts=['Newest First','Oldest First','A-Z','Z-A','Largest First','Smallest First']; 
+        let m=document.createElement('div'); 
+        m.style.cssText='position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:9999; display:flex; align-items:center; justify-content:center;'; 
+        m.innerHTML=`<div style="background:#1a1a2e; border-radius:20px; padding:20px; width:280px;"><h4 style="color:#4ecdc4;">Sort by:</h4>${opts.map((opt,i)=>`<button onclick="window.applySort(${i})" style="display:block; width:100%; margin:5px 0; padding:12px; background:rgba(255,255,255,0.1); border:none; border-radius:10px; color:white;">${opt}</button>`).join('')}<button onclick="window.closeSortMenu()" style="width:100%; margin-top:10px; padding:12px; background:#ff6b6b; border:none; border-radius:10px; color:white;">Cancel</button></div>`; 
+        document.body.appendChild(m); 
+    }
+    
+    window.applySort = function(opt){ 
+        if(opt===0){ currentSort='date'; sortDirection='desc'; } 
+        else if(opt===1){ currentSort='date'; sortDirection='asc'; } 
+        else if(opt===2){ currentSort='name'; sortDirection='asc'; } 
+        else if(opt===3){ currentSort='name'; sortDirection='desc'; } 
+        else if(opt===4){ currentSort='size'; sortDirection='desc'; } 
+        else if(opt===5){ currentSort='size'; sortDirection='asc'; } 
+        closeSortMenu(); displayFiles(); showToast('Sorted!'); 
+    };
+    
+    window.closeSortMenu = function(){ document.querySelectorAll('div[style*="z-index: 9999"]').forEach(el=>el.remove()); };
+    
+    function updateStats(){ 
+        let total=files.reduce((s,f)=>s+f.size,0); 
+        document.getElementById('fileCount').innerText=files.length; 
+        document.getElementById('totalSize').innerText=formatSize(total); 
+    }
+    
+    function clearAllFiles(){ 
+        if(confirm('⚠️ DELETE ALL FILES? This cannot be undone!')){ 
+            const transaction = db.transaction([DB_STORE], 'readwrite');
+            transaction.objectStore(DB_STORE).clear();
+
+            files=[]; 
+            saveFilesToStorage(); 
+            displayFiles(); 
+            showToast('All files deleted'); 
+        } 
+    }
+    
+    function exportData(){ 
+        const a=document.createElement('a'); 
+        a.href=URL.createObjectURL(new Blob([JSON.stringify(files,null,2)],{type:'application/json'})); 
+        a.download=`backup_${Date.now()}.json`; 
+        a.click(); 
+        showToast('Exported'); 
+    }
+    
+    function importData(){ 
+        document.getElementById('importFile').onchange=e=>{ 
+            const f=e.target.files[0]; 
+            if(f){ 
+                const r=new FileReader(); 
+                r.onload=ev=>{ 
+                    try{ 
+                        const imp=JSON.parse(ev.target.result); 
+                        if(Array.isArray(imp)){ 
+                            files=imp; 
+                            saveFilesToStorage(); 
+                            displayFiles(); 
+                            showToast(`Imported ${imp.length} files`); 
+                        } 
+                    } catch(err){ showToast('Invalid file'); } 
+                }; 
+                r.readAsText(f); 
+            } 
+        }; 
+        document.getElementById('importFile').click(); 
+    }
+    
+    function getFileIcon(n){ 
+        const e=n.split('.').pop().toLowerCase(); 
+        const m={zip:'📦',apk:'📱',lua:'📜',mp4:'🎬',mp3:'🎵',pdf:'📕',jpg:'🖼️',png:'🖼️',gif:'🖼️'}; 
+        return m[e]||'📄'; 
+    }
+    
+    function formatSize(b){ 
+        if(b===0) return '0 B';
+        if(b<1024) return b+' B'; 
+        if(b<1048576) return (b/1024).toFixed(1)+' KB'; 
+        if(b<1073741824) return (b/(1024*1024)).toFixed(1)+' MB'; 
+        return (b/(1024*1024*1024)).toFixed(2)+' GB'; 
+    }
+    
+    function escapeHtml(t){ const d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
+    function copyText(t){ navigator.clipboard.writeText(t); showToast('Copied!'); }
+    function showToast(msg){ const t=document.getElementById('toast'); t.innerText=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2000); }
+
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab=>{
+        tab.addEventListener('click',function(){
+            document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+            this.classList.add('active');
+            const tn=this.dataset.tab;
+            document.getElementById('filesTab').style.display=tn==='files'?'block':'none';
+            document.getElementById('uploadTab').style.display=tn==='upload'?'block':'none';
+            document.getElementById('adminTab').style.display=tn==='admin'?'block':'none';
+            if(tn==='files') displayFiles();
+        });
+    });
+    
+    document.getElementById('uploadArea').addEventListener('click',()=>document.getElementById('fileInput').click());
+    document.getElementById('fileInput').addEventListener('change',e=>{ 
+        if(e.target.files[0]) uploadFileWithProgress(e.target.files[0]); 
+        e.target.value=''; 
+    });
+    
+    initPassword();
+    initDB().then(() => {
+        console.log('Database ready');
+    });
+</script>
+</body>
+</html>
